@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scientific Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg: #121212;
+  --calc: #1f1f1f;
+  --btn: #333;
+  --text: #fff;
+}
+
+.light {
+  --bg: #f5f5f5;
+  --calc: #ffffff;
+  --btn: #ddd;
+  --text: #000;
+}
+
+body {
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-family: Arial;
+}
+
+.calculator {
+  background: var(--calc);
+  padding: 15px;
+  border-radius: 15px;
+  width: 330px;
+  color: var(--text);
+}
+
+input {
+  width: 100%;
+  height: 55px;
+  font-size: 20px;
+  text-align: right;
+  border-radius: 10px;
+  border: none;
+  margin-bottom: 8px;
+  padding: 10px;
+}
+
+button {
+  width: 23%;
+  height: 50px;
+  margin: 1%;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--btn);
+  color: var(--text);
+}
+
+button:hover { opacity: 0.8; }
+
+.equal { background: #4CAF50; }
+.clear { background: #f44336; }
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.history {
+  max-height: 80px;
+  overflow-y: auto;
+  font-size: 13px;
+  opacity: 0.8;
+}
+</style>
+</head>
+
+<body>
+<div class="calculator">
+  <div class="top">
+    <button onclick="toggleTheme()">🌙</button>
+    <button onclick="toggleDegRad()" id="mode">DEG</button>
+  </div>
+
+  <div class="history" id="history"></div>
+
+  <input id="display" disabled>
+
+  <div>
+    <button class="clear" onclick="clearDisplay()">C</button>
+    <button onclick="append('(')">(</button>
+    <button onclick="append(')')">)</button>
+    <button onclick="append('/')">÷</button>
+
+    <button onclick="append('7')">7</button>
+    <button onclick="append('8')">8</button>
+    <button onclick="append('9')">9</button>
+    <button onclick="append('*')">×</button>
+
+    <button onclick="append('4')">4</button>
+    <button onclick="append('5')">5</button>
+    <button onclick="append('6')">6</button>
+    <button onclick="append('-')">−</button>
+
+    <button onclick="append('1')">1</button>
+    <button onclick="append('2')">2</button>
+    <button onclick="append('3')">3</button>
+    <button onclick="append('+')">+</button>
+
+    <button onclick="append('0')">0</button>
+    <button onclick="append('.')">.</button>
+    <button onclick="calculate()" class="equal">=</button>
+  </div>
+
+  <div>
+    <button onclick="appendFunc('sin')">sin</button>
+    <button onclick="appendFunc('cos')">cos</button>
+    <button onclick="appendFunc('tan')">tan</button>
+    <button onclick="append('Math.log10(')">log</button>
+
+    <button onclick="append('Math.sqrt(')">√</button>
+    <button onclick="append('Math.pow(')">xʸ</button>
+    <button onclick="append('Math.PI')">π</button>
+    <button onclick="append('Math.E')">e</button>
+  </div>
+</div>
+
+<script>
+let display = document.getElementById("display");
+let history = document.getElementById("history");
+let isDeg = true;
+
+function append(v) { display.value += v; }
+
+function clearDisplay() { display.value = ""; }
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+function toggleDegRad() {
+  isDeg = !isDeg;
+  document.getElementById("mode").innerText = isDeg ? "DEG" : "RAD";
+}
+
+function appendFunc(fn) {
+  display.value += fn + "(";
+}
+
+function calculate() {
+  try {
+    let exp = display.value;
+
+    if (isDeg) {
+      exp = exp.replace(/sin\(/g, "Math.sin(Math.PI/180*");
+      exp = exp.replace(/cos\(/g, "Math.cos(Math.PI/180*");
+      exp = exp.replace(/tan\(/g, "Math.tan(Math.PI/180*");
+    } else {
+      exp = exp.replace(/sin\(/g, "Math.sin(");
+      exp = exp.replace(/cos\(/g, "Math.cos(");
+      exp = exp.replace(/tan\(/g, "Math.tan(");
+    }
+
+    let result = eval(exp);
+    history.innerHTML += `<div>${display.value} = ${result}</div>`;
+    display.value = result;
+  } catch {
+    display.value = "Error";
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if ("0123456789+-*/().".includes(e.key)) append(e.key);
+  if (e.key === "Enter") calculate();
+  if (e.key === "Backspace") display.value = display.value.slice(0, -1);
+});
+</script>
+</body>
+  </html>
